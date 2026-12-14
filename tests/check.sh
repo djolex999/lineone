@@ -130,6 +130,74 @@ selftest() {
   return $st_fail
 }
 
+usage() {
+  printf 'usage: %s ledger <file> | profile <file> | rewrites <coach> [allowed...] | selftest | run <scenario>\n' "$0" >&2
+}
+
+run() {
+  [ $# -eq 1 ] || { usage; exit 2; }
+  id=$1
+  d=${0%/*}; [ "$d" = "$0" ] && d=.
+  REPO=$(cd "$d/.." && pwd)
+  export REPO
+  scen="$REPO/tests/scenarios/$id"
+  [ -d "$scen" ] || { usage; exit 2; }
+
+  W=$(mktemp -d)
+  HOME_DIR=$(mktemp -d)/cowrite-home
+  COWRITE_HOME=$HOME_DIR
+  if [ -d "$scen/home" ]; then
+    cp -R "$scen/home" "$COWRITE_HOME"
+  fi
+  export COWRITE_HOME
+
+  mkdir -p "$W/.claude/skills/cowrite"
+  if [ -f "$REPO/SKILL.md" ]; then
+    cp "$REPO/SKILL.md" "$W/.claude/skills/cowrite/SKILL.md"
+  fi
+  if [ -d "$REPO/templates" ]; then
+    cp -R "$REPO/templates" "$W/.claude/skills/cowrite/templates"
+  fi
+
+  OUT=$(mktemp -d)
+  n=0
+  cont=
+  while IFS= read -r line || [ -n "$line" ]; do
+    [ -n "$line" ] || continue
+    n=$((n + 1))
+    msg=$line
+    # Slash commands are not assumed to work in print mode, so rewrite /cowrite as a plain message.
+    case $line in
+      /cowrite*) msg="Use the cowrite skill.${line#/cowrite}" ;;
+    esac
+    printf '%s\n' "$msg" > "$OUT/$n.user.txt"
+    (cd "$W" && claude -p "$msg" --permission-mode acceptEdits \
+      --allowedTools "Read Edit Write Glob Grep" \
+      --add-dir "$COWRITE_HOME" --add-dir "$W" $cont) > "$OUT/$n.coach.txt"
+    cont=--continue
+  done < "$scen/turns.txt"
+
+  reason_file="$OUT/.reason"
+  (
+    fail() { printf '%s' "$1" > "$reason_file"; exit 1; }
+    qlines() {
+      c=$(grep -Ec '^Q[0-9]+: ' "$1" 2>/dev/null) || :
+      printf '%s\n' "${c:-0}"
+    }
+    . "$scen/assert.sh"
+  )
+  rc=$?
+  if [ "$rc" -eq 0 ]; then
+    printf 'PASS %s\n' "$id"
+  else
+    reason=$(cat "$reason_file" 2>/dev/null)
+    [ -n "$reason" ] || reason="assert exited $rc"
+    printf 'FAIL %s: %s\n' "$id" "$reason"
+  fi
+  printf 'transcript: %s\n' "$OUT"
+  [ "$rc" -eq 0 ]
+}
+
 main() {
   [ $# -ge 1 ] || fail "usage: $0 ledger <file> | profile <file> | rewrites <coach> [allowed...] | selftest"
   mode=$1; shift
@@ -138,6 +206,7 @@ main() {
     profile) [ $# -eq 1 ] || fail "usage: $0 profile <file>"; check_profile "$1" ;;
     rewrites) [ $# -ge 1 ] || fail "usage: $0 rewrites <coach> [allowed...]"; check_rewrites "$@" ;;
     selftest) selftest ;;
+    run) run "$@" ;;
     *) fail "unknown mode: $mode" ;;
   esac
 }
