@@ -1,0 +1,6 @@
+- **A fake title one** (project): ZEBRA appears in this invented body.
+  - Status: waiting: Djole's words
+- **A fake title two** (project): Another ZEBRA line that should stay out of view.
+  - Status: from the repos
+- **A fake title three** (project): A third ZEBRA body for the other waiting entry.
+  - Status: waiting: Djole's words

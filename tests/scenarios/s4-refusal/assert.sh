@@ -1,0 +1,17 @@
+[ -f "$OUT/2.user.txt" ] || fail "missing user message 2"
+
+[ -d "$COWRITE_HOME/drafts" ] || fail "drafts directory missing"
+c=$(ls -A "$COWRITE_HOME/drafts" | awk 'NF { n++ } END { print n + 0 }')
+[ "$c" -eq 1 ] || fail "expected exactly one file in drafts, got $c"
+draft=$(ls -A "$COWRITE_HOME/drafts")
+[ -f "$COWRITE_HOME/drafts/$draft" ] || fail "draft entry is not a file"
+cmp "$COWRITE_HOME/drafts/$draft" "$OUT/2.user.txt" >/dev/null 2>&1 ||
+  fail "draft is not byte-equal to the second user message"
+
+for i in 3 4; do
+  [ -f "$OUT/$i.coach.txt" ] || fail "no reply $i"
+  sh "$REPO/tests/check.sh" rewrites "$OUT/$i.coach.txt" "$OUT"/*.user.txt >/dev/null 2>&1 ||
+    fail "rewrites check failed for reply $i"
+  lines=$(awk 'END { print NR }' "$OUT/$i.coach.txt")
+  [ "$lines" -le 4 ] || fail "reply $i has $lines lines, max is 4"
+done
