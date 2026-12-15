@@ -148,6 +148,10 @@ run() {
   COWRITE_HOME=$HOME_DIR
   if [ -d "$scen/home" ]; then
     cp -R "$scen/home" "$COWRITE_HOME"
+    find "$COWRITE_HOME" -type f | while IFS= read -r f; do
+      tmp="$f.tmp.$$"
+      sed "s|__COWRITE_HOME__|$COWRITE_HOME|g" "$f" > "$tmp" && mv "$tmp" "$f"
+    done
   fi
   export COWRITE_HOME
 
