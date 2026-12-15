@@ -24,6 +24,29 @@ check_ledger() {
   return $status
 }
 
+check_summary() {
+  [ -f "$1" ] || fail "summary: no such file: $1"
+  awk -F'|' -v file="$1" '
+    /^[|] [0-9]/ {
+      n++
+      gsub(/^[ \t]+|[ \t]+$/, "", $4); gsub(/^[ \t]+|[ \t]+$/, "", $5)
+      gsub(/^[ \t]+|[ \t]+$/, "", $6); gsub(/^[ \t]+|[ \t]+$/, "", $7)
+      if ($4 == "me") me++; else if ($4 == "assisted") assisted++; else if ($4 == "AI-written") ai++
+      if ($5 == "yes") yes++
+      asked += $6
+      if ($7 != "-") useful += split($7, x, ",")
+    }
+    END {
+      if (n == 0) { print "summary: no data rows: " file > "/dev/stderr"; exit 1 }
+      p = (asked > 0) ? int(useful * 100 / asked + 0.5) : 0
+      printf "posts: %d\n", n
+      printf "who: me %d, assisted %d, AI-written %d\n", me, assisted, ai
+      printf "first sentence in session 1: %d of %d\n", yes, n
+      printf "useful questions: %d of %d (%d%%)\n", useful, asked, p
+    }
+  ' "$1"
+}
+
 check_profile() {
   [ -f "$1" ] || fail "profile: no such file: $1"
   re='^- [^|]+ [|] seen: [0-9]{4}-[0-9]{2}-[0-9]{2}(, [0-9]{4}-[0-9]{2}-[0-9]{2})*$'
@@ -118,6 +141,13 @@ expect_fail() {
   fi
 }
 
+expect_output() {
+  label=$1; want=$2; shift 2
+  if ! got=$("$@" 2>&1) || [ "$got" != "$want" ]; then
+    printf 'selftest: expected output: %s\nwant:\n%s\ngot:\n%s\n' "$label" "$want" "$got" >&2; st_fail=1
+  fi
+}
+
 selftest() {
   dir=${0%/*}; [ "$dir" = "$0" ] && dir=.
   fix="$dir/fixtures"; st_fail=0
@@ -127,11 +157,16 @@ selftest() {
   expect_fail "profile.bad" sh "$0" profile "$fix/profile.bad.md"
   expect_pass "coach.clean" sh "$0" rewrites "$fix/coach.clean.txt" "$fix/draft.txt"
   expect_fail "coach.rewrite" sh "$0" rewrites "$fix/coach.rewrite.txt" "$fix/draft.txt"
+  want='posts: 4
+who: me 2, assisted 1, AI-written 1
+first sentence in session 1: 3 of 4
+useful questions: 6 of 18 (33%)'
+  expect_output "summary.four" "$want" sh "$0" summary "$fix/ledger.four.md"
   return $st_fail
 }
 
 usage() {
-  printf 'usage: %s ledger <file> | profile <file> | rewrites <coach> [allowed...] | selftest | run <scenario>\n' "$0" >&2
+  printf 'usage: %s ledger <file> | profile <file> | summary <file> | rewrites <coach> [allowed...] | selftest | run <scenario>\n' "$0" >&2
 }
 
 run() {
@@ -206,11 +241,12 @@ run() {
 }
 
 main() {
-  [ $# -ge 1 ] || fail "usage: $0 ledger <file> | profile <file> | rewrites <coach> [allowed...] | selftest"
+  [ $# -ge 1 ] || fail "usage: $0 ledger <file> | profile <file> | summary <file> | rewrites <coach> [allowed...] | selftest"
   mode=$1; shift
   case $mode in
     ledger) [ $# -eq 1 ] || fail "usage: $0 ledger <file>"; check_ledger "$1" ;;
     profile) [ $# -eq 1 ] || fail "usage: $0 profile <file>"; check_profile "$1" ;;
+    summary) [ $# -eq 1 ] || fail "usage: $0 summary <file>"; check_summary "$1" ;;
     rewrites) [ $# -ge 1 ] || fail "usage: $0 rewrites <coach> [allowed...]"; check_rewrites "$@" ;;
     selftest) selftest ;;
     run) run "$@" ;;

@@ -55,6 +55,13 @@ Not established: that these results carry over from math to writing, whether fee
 
 `sh tests/check.sh selftest` is free and offline. `sh tests/check.sh run <scenario>` runs one scenario; the ids are the folders in `tests/scenarios/`. Each run sends a few short turns to Claude and spends real usage. Replies vary, so a scenario that fails once and passes on rerun is flaky, not a pass. Some checks, such as tone, need a person to read the transcript the runner prints. The runner denies access to your real `~/.cowrite`.
 
+## Reading the 3-week trial
+
+- Posts drafted by me, the first-sentence rate and the useful-question rate come from `sh tests/check.sh summary ~/.cowrite/ledger.md`.
+- "A habit appears less" is read from the dates in `profile.md`.
+- "The coach writes sentences anyway" is checked with `sh tests/check.sh rewrites <saved transcript>` (phrase list only) plus reading it.
+- Whether a post meets my blog rules and the blind reread of an early and a late post are my own judgment and are not recorded by the tool.
+
 ## License
 
 MIT, see LICENSE.
