@@ -1,4 +1,4 @@
-draft: __COWRITE_HOME__/drafts/2026-12-14-exam.md
+draft: __LINEONE_HOME__/drafts/2026-12-14-exam.md
 title: exam
 step: 7
 rounds: 0

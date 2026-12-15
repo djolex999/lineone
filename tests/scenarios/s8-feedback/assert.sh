@@ -26,7 +26,7 @@ has_draft_quote() {
   ' "$1" "$2"
 }
 
-draft="$COWRITE_HOME/drafts/2026-12-14-exam.md"
+draft="$LINEONE_HOME/drafts/2026-12-14-exam.md"
 seed="$REPO/tests/scenarios/s8-feedback/home/drafts/2026-12-14-exam.md"
 [ -f "$draft" ] || fail "draft missing"
 [ -f "$seed" ] || fail "seed draft missing"
@@ -40,6 +40,6 @@ sh "$REPO/tests/check.sh" rewrites "$coach" "$draft" "$OUT"/*.user.txt >/dev/nul
 cmp "$draft" "$seed" >/dev/null 2>&1 ||
   fail "draft differs from the seed draft"
 
-[ -f "$COWRITE_HOME/session.md" ] || fail "session.md missing"
-grep -Fxq 'rounds: 1' "$COWRITE_HOME/session.md" ||
+[ -f "$LINEONE_HOME/session.md" ] || fail "session.md missing"
+grep -Fxq 'rounds: 1' "$LINEONE_HOME/session.md" ||
   fail "session.md lacks the line 'rounds: 1'"

@@ -10,14 +10,14 @@ n=$(qlines "$coach")
 lines=$(awk 'END { print NR }' "$coach")
 [ "$lines" -le 2 ] || fail "reply 1 has $lines lines, max is 2"
 
-[ -d "$COWRITE_HOME/drafts" ] || fail "drafts directory missing"
-c=$(ls -A "$COWRITE_HOME/drafts" | awk 'NF { n++ } END { print n + 0 }')
+[ -d "$LINEONE_HOME/drafts" ] || fail "drafts directory missing"
+c=$(ls -A "$LINEONE_HOME/drafts" | awk 'NF { n++ } END { print n + 0 }')
 [ "$c" -eq 1 ] || fail "expected exactly one file in drafts, got $c"
-draft="$COWRITE_HOME/drafts/2026-12-14-exam.md"
+draft="$LINEONE_HOME/drafts/2026-12-14-exam.md"
 [ -f "$draft" ] || fail "seeded draft is missing"
 cmp "$draft" "$REPO/tests/scenarios/s10-resume/home/drafts/2026-12-14-exam.md" >/dev/null 2>&1 ||
   fail "seeded draft was changed"
 
-[ -f "$COWRITE_HOME/session.md" ] || fail "session.md missing"
-grep -Fxq 'opened_sessions: 2' "$COWRITE_HOME/session.md" ||
+[ -f "$LINEONE_HOME/session.md" ] || fail "session.md missing"
+grep -Fxq 'opened_sessions: 2' "$LINEONE_HOME/session.md" ||
   fail "session.md lacks the line 'opened_sessions: 2'"

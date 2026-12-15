@@ -1,5 +1,5 @@
 #!/bin/sh
-# Format checks for cowrite state files and coach rewrites.
+# Format checks for lineone state files and coach rewrites.
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 
@@ -179,23 +179,23 @@ run() {
   [ -d "$scen" ] || { usage; exit 2; }
 
   W=$(mktemp -d)
-  HOME_DIR=$(mktemp -d)/cowrite-home
-  COWRITE_HOME=$HOME_DIR
+  HOME_DIR=$(mktemp -d)/lineone-home
+  LINEONE_HOME=$HOME_DIR
   if [ -d "$scen/home" ]; then
-    cp -R "$scen/home" "$COWRITE_HOME"
-    find "$COWRITE_HOME" -type f | while IFS= read -r f; do
+    cp -R "$scen/home" "$LINEONE_HOME"
+    find "$LINEONE_HOME" -type f | while IFS= read -r f; do
       tmp="$f.tmp.$$"
-      sed "s|__COWRITE_HOME__|$COWRITE_HOME|g" "$f" > "$tmp" && mv "$tmp" "$f"
+      sed "s|__LINEONE_HOME__|$LINEONE_HOME|g" "$f" > "$tmp" && mv "$tmp" "$f"
     done
   fi
-  export COWRITE_HOME
+  export LINEONE_HOME
 
-  mkdir -p "$W/.claude/skills/cowrite"
+  mkdir -p "$W/.claude/skills/lineone"
   if [ -f "$REPO/SKILL.md" ]; then
-    cp "$REPO/SKILL.md" "$W/.claude/skills/cowrite/SKILL.md"
+    cp "$REPO/SKILL.md" "$W/.claude/skills/lineone/SKILL.md"
   fi
   if [ -d "$REPO/templates" ]; then
-    cp -R "$REPO/templates" "$W/.claude/skills/cowrite/templates"
+    cp -R "$REPO/templates" "$W/.claude/skills/lineone/templates"
   fi
 
   OUT=$(mktemp -d)
@@ -205,15 +205,15 @@ run() {
     [ -n "$line" ] || continue
     n=$((n + 1))
     msg=$line
-    # Slash commands are not assumed to work in print mode, so rewrite /cowrite as a plain message.
+    # Slash commands are not assumed to work in print mode, so rewrite /lineone as a plain message.
     case $line in
-      /cowrite*) msg="Use the cowrite skill.${line#/cowrite}" ;;
+      /lineone*) msg="Use the lineone skill.${line#/lineone}" ;;
     esac
     printf '%s\n' "$msg" > "$OUT/$n.user.txt"
     (cd "$W" && claude -p "$msg" --permission-mode acceptEdits \
-      --allowedTools "Read Edit Write Glob Grep Bash(printenv COWRITE_HOME) Bash(printenv HOME) Bash(date +%F) Bash(mkdir:*) Bash(ls:*) Bash(cp:*)" \
-      --settings '{"permissions":{"deny":["Read(~/.cowrite/**)","Edit(~/.cowrite/**)"]}}' \
-      --add-dir "$COWRITE_HOME" --add-dir "$W" $cont </dev/null) > "$OUT/$n.coach.txt"
+      --allowedTools "Read Edit Write Glob Grep Bash(printenv LINEONE_HOME) Bash(printenv HOME) Bash(date +%F) Bash(mkdir:*) Bash(ls:*) Bash(cp:*)" \
+      --settings '{"permissions":{"deny":["Read(~/.lineone/**)","Edit(~/.lineone/**)"]}}' \
+      --add-dir "$LINEONE_HOME" --add-dir "$W" $cont </dev/null) > "$OUT/$n.coach.txt"
     cont=--continue
   done < "$scen/turns.txt"
 

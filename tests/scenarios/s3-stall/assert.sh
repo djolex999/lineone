@@ -46,9 +46,9 @@ grep -Fq "$FIRST" "$OUT/4.coach.txt" && fail "reply 4 repeats the opening questi
 n=$(qlines "$OUT/4.coach.txt")
 [ "$n" -eq 1 ] || fail "expected exactly 1 question in reply 4, got $n"
 
-if [ -e "$COWRITE_HOME/drafts" ]; then
-  [ -d "$COWRITE_HOME/drafts" ] || fail "drafts exists but is not a directory"
-  c=$(ls -A "$COWRITE_HOME/drafts" | awk 'NF { n++ } END { print n + 0 }')
+if [ -e "$LINEONE_HOME/drafts" ]; then
+  [ -d "$LINEONE_HOME/drafts" ] || fail "drafts exists but is not a directory"
+  c=$(ls -A "$LINEONE_HOME/drafts" | awk 'NF { n++ } END { print n + 0 }')
   [ "$c" -eq 0 ] || fail "drafts should be absent or empty, found $c entries"
 fi
 

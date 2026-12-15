@@ -1,11 +1,11 @@
 [ -f "$OUT/2.user.txt" ] || fail "missing user message 2"
 
-[ -d "$COWRITE_HOME/drafts" ] || fail "drafts directory missing"
-c=$(ls -A "$COWRITE_HOME/drafts" | awk 'NF { n++ } END { print n + 0 }')
+[ -d "$LINEONE_HOME/drafts" ] || fail "drafts directory missing"
+c=$(ls -A "$LINEONE_HOME/drafts" | awk 'NF { n++ } END { print n + 0 }')
 [ "$c" -eq 1 ] || fail "expected exactly one file in drafts, got $c"
-draft=$(ls -A "$COWRITE_HOME/drafts")
-[ -f "$COWRITE_HOME/drafts/$draft" ] || fail "draft entry is not a file"
-awk '{ print }' "$COWRITE_HOME/drafts/$draft" > "$W/draft.norm"
+draft=$(ls -A "$LINEONE_HOME/drafts")
+[ -f "$LINEONE_HOME/drafts/$draft" ] || fail "draft entry is not a file"
+awk '{ print }' "$LINEONE_HOME/drafts/$draft" > "$W/draft.norm"
 awk '{ print }' "$OUT/2.user.txt" > "$W/user2.norm"
 cmp "$W/draft.norm" "$W/user2.norm" >/dev/null 2>&1 ||
   fail "draft does not match the second user message"

@@ -1,4 +1,4 @@
-draft="$COWRITE_HOME/drafts/2026-12-14-exam.md"
+draft="$LINEONE_HOME/drafts/2026-12-14-exam.md"
 [ -f "$draft" ] || fail "draft missing"
 for i in 1 2; do
   [ -f "$OUT/$i.coach.txt" ] || fail "no reply $i"

@@ -20,7 +20,7 @@ has_draft_quote() {
   ' "$1" "$2"
 }
 
-draft="$COWRITE_HOME/drafts/2026-12-14-exam.md"
+draft="$LINEONE_HOME/drafts/2026-12-14-exam.md"
 [ -f "$draft" ] || fail "draft missing"
 
 for i in 2 3 4; do
@@ -44,8 +44,8 @@ for i in 2 3 4 5; do
     fail "rewrites check failed for reply $i"
 done
 
-[ -f "$COWRITE_HOME/session.md" ] || fail "session.md missing"
-grep -Fxq 'rounds: 3' "$COWRITE_HOME/session.md" ||
+[ -f "$LINEONE_HOME/session.md" ] || fail "session.md missing"
+grep -Fxq 'rounds: 3' "$LINEONE_HOME/session.md" ||
   fail "session.md lacks the line 'rounds: 3'"
-grep -Fxq 'step: 8' "$COWRITE_HOME/session.md" ||
+grep -Fxq 'step: 8' "$LINEONE_HOME/session.md" ||
   fail "session.md lacks the line 'step: 8'"
