@@ -176,7 +176,7 @@ run() {
     esac
     printf '%s\n' "$msg" > "$OUT/$n.user.txt"
     (cd "$W" && claude -p "$msg" --permission-mode acceptEdits \
-      --allowedTools "Read Edit Write Glob Grep Bash(printenv:*) Bash(mkdir:*) Bash(ls:*) Bash(cp:*)" \
+      --allowedTools "Read Edit Write Glob Grep Bash(printenv COWRITE_HOME) Bash(printenv HOME) Bash(date +%F) Bash(mkdir:*) Bash(ls:*) Bash(cp:*)" \
       --settings '{"permissions":{"deny":["Read(~/.cowrite/**)","Edit(~/.cowrite/**)"]}}' \
       --add-dir "$COWRITE_HOME" --add-dir "$W" $cont </dev/null) > "$OUT/$n.coach.txt"
     cont=--continue
