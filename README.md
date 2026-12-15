@@ -17,7 +17,7 @@ A writing coach for Claude Code that gets you from a blank page to a first sente
 ## Install
 
 ```sh
-git clone <repo-url> ~/.claude/skills/lineone
+git clone https://github.com/djolex999/lineone.git ~/.claude/skills/lineone
 ```
 
 Run `/lineone` in Claude Code.
