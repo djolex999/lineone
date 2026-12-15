@@ -10,3 +10,4 @@ n=$(qlines "$coach")
   fail "profile.md failed format check"
 (cd "$REPO" && sh tests/check.sh ledger "$COWRITE_HOME/ledger.md") ||
   fail "ledger.md failed format check"
+head -n1 "$OUT/1.coach.txt" | grep -q "^Q1: " || fail "reply 1 does not start with Q1:"

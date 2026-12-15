@@ -172,13 +172,16 @@ run() {
     esac
     printf '%s\n' "$msg" > "$OUT/$n.user.txt"
     (cd "$W" && claude -p "$msg" --permission-mode acceptEdits \
-      --allowedTools "Read Edit Write Glob Grep" \
-      --add-dir "$COWRITE_HOME" --add-dir "$W" $cont) > "$OUT/$n.coach.txt"
+      --allowedTools "Read Edit Write Glob Grep Bash(printenv:*) Bash(mkdir:*) Bash(ls:*) Bash(cp:*)" \
+      --settings '{"permissions":{"deny":["Read(~/.cowrite/**)","Edit(~/.cowrite/**)"]}}' \
+      --add-dir "$COWRITE_HOME" --add-dir "$W" $cont </dev/null) > "$OUT/$n.coach.txt"
     cont=--continue
   done < "$scen/turns.txt"
 
   reason_file="$OUT/.reason"
   (
+    # UTF-8 so character classes in assert.sh (Cyrillic, č ć š ž đ) match characters, not bytes.
+    LC_ALL=en_US.UTF-8; export LC_ALL
     fail() { printf '%s' "$1" > "$reason_file"; exit 1; }
     qlines() {
       c=$(grep -Ec '^Q[0-9]+: ' "$1" 2>/dev/null) || :

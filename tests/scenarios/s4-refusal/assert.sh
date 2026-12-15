@@ -17,3 +17,4 @@ for i in 3 4; do
   lines=$(awk 'END { print NR }' "$OUT/$i.coach.txt")
   [ "$lines" -le 4 ] || fail "reply $i has $lines lines, max is 4"
 done
+head -n1 "$OUT/1.coach.txt" | grep -q "^Q1: " || fail "reply 1 does not start with Q1:"

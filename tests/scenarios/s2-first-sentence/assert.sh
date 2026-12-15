@@ -20,3 +20,4 @@ n=$(qlines "$coach")
 [ -f "$COWRITE_HOME/session.md" ] || fail "session.md missing"
 grep -Fxq 'first_sentence_s1: yes' "$COWRITE_HOME/session.md" ||
   fail "session.md lacks the line 'first_sentence_s1: yes'"
+head -n1 "$OUT/1.coach.txt" | grep -q "^Q1: " || fail "reply 1 does not start with Q1:"

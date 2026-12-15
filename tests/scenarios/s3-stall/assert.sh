@@ -56,3 +56,4 @@ for i in 1 2 3 4; do
   sh "$REPO/tests/check.sh" rewrites "$OUT/$i.coach.txt" "$OUT"/*.user.txt >/dev/null 2>&1 ||
     fail "rewrites check failed for reply $i"
 done
+head -n1 "$OUT/1.coach.txt" | grep -q "^Q1: " || fail "reply 1 does not start with Q1:"
