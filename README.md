@@ -2,6 +2,10 @@
 
 A writing coach for Claude Code that gets you from a blank page to a first sentence of your own, then helps only by asking questions. It never writes, rewrites or suggests wording for your draft. Built for people who stall at the blank page. English and Serbian (latinica with or without diacritics, and Cyrillic).
 
+## Status
+
+Early. It is built for one person's 3-week trial and has not been used on a real post yet. It runs only inside Claude Code. A minimal drafting screen (one question, one text box, dark mode) is designed as a mockup but not built.
+
 ## How a session goes
 
 1. Start (with a topic or without): the first question is "What happened, in one sentence, like you'd tell a friend?"
