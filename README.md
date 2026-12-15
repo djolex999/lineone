@@ -1,6 +1,6 @@
 # cowrite
 
-A writing coach for Claude Code that gets you from a blank page to a first sentence of your own, then helps only by asking questions. It never writes, rewrites or suggests wording for your draft. Built for people who stall at the blank page, including those with ADHD. English and Serbian (latinica with or without diacritics, and Cyrillic).
+A writing coach for Claude Code that gets you from a blank page to a first sentence of your own, then helps only by asking questions. It never writes, rewrites or suggests wording for your draft. Built for people who stall at the blank page. English and Serbian (latinica with or without diacritics, and Cyrillic).
 
 ## How a session goes
 
